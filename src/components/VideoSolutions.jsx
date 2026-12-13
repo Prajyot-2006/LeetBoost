@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 
-const API_URL = "http://localhost:5000/youtube-videos";
+const API_URL = "https://leetboost.onrender.com/youtube-videos";
 
 function VideoSolutions() {
   const [problem, setProblem] = useState("");
