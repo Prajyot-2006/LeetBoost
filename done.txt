@@ -1,1 +1,3 @@
 phase 1 - complete - only detects whether u have cheated or not , and also gta/minecraft sound theme with faaah updated sound
+phase 2 - TC and SC calculation
+phase 3 - YT video solution
