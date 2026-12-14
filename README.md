@@ -232,7 +232,8 @@ LeetBoost/
 │   │   ├── FloatingButton.jsx
 │   │   ├── Header.jsx
 │   │   ├── ReportView.jsx
-│   │   └── SettingsView.jsx
+│   │   ├── SettingsView.jsx
+│   │   └── VideoSolutions.jsx
 │   ├── utils/
 │   │   ├── celebration.js
 │   │   ├── complexity.js
