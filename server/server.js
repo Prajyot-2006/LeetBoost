@@ -1,4 +1,3 @@
-
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -142,11 +141,12 @@ const MAX_CACHE_ENTRIES = 200;
 // ==========================================
 
 // Example:
-// GET /youtube-videos?problem=two-sum
+// GET /youtube-videos?problem=two-sum&problemNumber=1
 
 app.get("/youtube-videos", async (req, res) => {
   try {
     const problem = req.query.problem;
+    const problemNumber = req.query.problemNumber;
 
     // Validate the problem name.
     if (
@@ -166,6 +166,12 @@ app.get("/youtube-videos", async (req, res) => {
       .replace(/-/g, " ")
       .replace(/\s+/g, " ");
 
+    const normalizedProblemNumber =
+      typeof problemNumber === "string" &&
+      /^\d+$/.test(problemNumber.trim())
+        ? problemNumber.trim()
+        : "";
+
     // Check API key configuration.
     if (!process.env.YOUTUBE_API_KEY) {
       return res.status(500).json({
@@ -174,7 +180,10 @@ app.get("/youtube-videos", async (req, res) => {
     }
 
     // Check cache.
-    const cacheKey = normalizedProblem;
+    const cacheKey = normalizedProblemNumber
+      ? `${normalizedProblemNumber}-${normalizedProblem}`
+      : normalizedProblem;
+
     const cached = youtubeCache.get(cacheKey);
 
     if (
@@ -183,14 +192,16 @@ app.get("/youtube-videos", async (req, res) => {
     ) {
       return res.json({
         problem: normalizedProblem,
+        problemNumber: normalizedProblemNumber,
         videos: cached.videos,
         cached: true
       });
     }
 
     // Search for LeetCode solutions.
-    const searchQuery =
-      `${normalizedProblem} LeetCode solution`;
+    const searchQuery = normalizedProblemNumber
+      ? `LeetCode ${normalizedProblemNumber} ${normalizedProblem} solution`
+      : `${normalizedProblem} LeetCode solution`;
 
     const youtubeUrl = new URL(
       "https://www.googleapis.com/youtube/v3/search"
@@ -243,6 +254,20 @@ app.get("/youtube-videos", async (req, res) => {
           `https://www.youtube.com/watch?v=${item.id.videoId}`
       }));
 
+    // Prioritize videos containing the exact problem number.
+    const rankedVideos = normalizedProblemNumber
+      ? videos.sort((a, b) => {
+          const numberRegex = new RegExp(
+            `(^|\\D)${normalizedProblemNumber}(?=\\D|$)`
+          );
+
+          const aMatches = numberRegex.test(a.title);
+          const bMatches = numberRegex.test(b.title);
+
+          return Number(bMatches) - Number(aMatches);
+        })
+      : videos;
+
     // Prevent the in-memory cache from growing indefinitely.
     if (
       !youtubeCache.has(cacheKey) &&
@@ -258,12 +283,13 @@ app.get("/youtube-videos", async (req, res) => {
     // Store the results.
     youtubeCache.set(cacheKey, {
       timestamp: Date.now(),
-      videos
+      videos: rankedVideos
     });
 
     return res.json({
       problem: normalizedProblem,
-      videos,
+      problemNumber: normalizedProblemNumber,
+      videos: rankedVideos,
       cached: false
     });
 
@@ -287,10 +313,10 @@ app.get("/youtube-videos", async (req, res) => {
 app.get("/", (req, res) => {
   res.json({
     status: "ok",
-    message: "ZenCode backend is running.",
+    message: "LeetBoost backend is running.",
     endpoints: [
       "POST /analyze-complexity",
-      "GET /youtube-videos?problem=two-sum"
+      "GET /youtube-videos?problem=two-sum&problemNumber=1"
     ]
   });
 });
@@ -303,6 +329,6 @@ const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log(
-    `ZenCode AI server running on port ${PORT}`
+    `LeetBoost AI server running on port ${PORT}`
   );
 });

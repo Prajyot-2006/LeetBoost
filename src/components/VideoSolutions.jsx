@@ -5,6 +5,7 @@ const API_URL = "https://leetboost.onrender.com/youtube-videos";
 
 function VideoSolutions() {
   const [problem, setProblem] = useState("");
+  const [problemNumber, setProblemNumber] = useState("");
   const [videos, setVideos] = useState([]);
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -27,6 +28,12 @@ function VideoSolutions() {
       }
 
       const slug = match[1];
+      const numberMatch = document.body.innerText.match(
+        /\b(\d{1,5})\.\s+/
+      );
+
+      const number = numberMatch ? numberMatch[1] : "";
+      setProblemNumber(number);
 
       setProblem(slug);
       setVideos([]);
@@ -35,7 +42,7 @@ function VideoSolutions() {
       setLoading(true);
 
       const currentRequest = ++requestId;
-      const cacheKey = `youtubeVideos_${slug}`;
+      const cacheKey = `youtubeVideos_${number}_${slug}`;
 
       try {
         // Use cached videos when available.
@@ -44,7 +51,7 @@ function VideoSolutions() {
 
         if (!Array.isArray(results)) {
           const response = await fetch(
-            `${API_URL}?problem=${encodeURIComponent(slug)}`
+            `${API_URL}?problem=${encodeURIComponent(slug)}&problemNumber=${encodeURIComponent(number)}`
           );
 
           if (!response.ok) {
